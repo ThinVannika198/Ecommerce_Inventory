@@ -1,0 +1,79 @@
+{% extends 'backoffice/base.html' %}
+{% load static %}
+
+{% block title %}Customer Types{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'backoffice/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ct-page">
+  <h1 class="ct-title">Customer Types</h1>
+
+  <form class="ct-form" method="post"
+        action="{% if editing %}{% url 'client_type_edit' editing.pk %}{% else %}{% url 'client_type_add' %}{% endif %}">
+    {% csrf_token %}
+
+    <div class="ct-field">
+      <label for="type-name">Type name *</label>
+      <input id="type-name" type="text" name="name" required
+             value="{% if editing %}{{ editing.name }}{% endif %}"
+             placeholder="e.g. Retail, Wholesale, VIP">
+    </div>
+
+    <div class="ct-field">
+      <label for="type-discount">Discount (%)</label>
+      <input id="type-discount" type="number" name="discount" min="0" max="100" step="0.01"
+             value="{% if editing %}{{ editing.discount }}{% endif %}" placeholder="0">
+    </div>
+
+    <div class="ct-field">
+      <label for="type-remarks">Remarks</label>
+      <input id="type-remarks" type="text" name="remarks"
+             value="{% if editing %}{{ editing.remarks }}{% endif %}" placeholder="Optional note">
+    </div>
+
+    <div class="ct-actions">
+      <button type="submit" class="ct-btn ct-btn-primary">
+        {% if editing %}Update{% else %}Add Type{% endif %}
+      </button>
+      {% if editing %}
+        <a href="{% url 'client_types' %}" class="ct-btn ct-btn-ghost">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <table class="ct-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Discount</th>
+        <th>Remarks</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in types %}
+      <tr>
+        <td>{{ t.pk }}</td>
+        <td>{{ t.name }}</td>
+        <td>{{ t.discount|default:0 }}%</td>
+        <td>{{ t.remarks }}</td>
+        <td class="ct-row-actions">
+          <a href="{% url 'client_types' %}?edit={{ t.pk }}" class="ct-btn ct-btn-small">Edit</a>
+          <form method="post" action="{% url 'client_type_delete' t.pk %}"
+                onsubmit="return confirm('Delete this customer type?');">
+            {% csrf_token %}
+            <button type="submit" class="ct-btn ct-btn-small ct-btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="ct-empty">No customer types yet. Add one above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

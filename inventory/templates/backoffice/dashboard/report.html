@@ -39,6 +39,7 @@
                     <th>Invoice Memo</th>
                     <th>Invoice No</th>
                     <th>Invoice Date</th>
+                    <th>Total Spent</th>
                     <th>Employee ID</th>
                     <th>Invoice Status</th>
                 </tr>
@@ -49,10 +50,19 @@
                     <td>{{ inv.client.clientname|default:"-" }}</td>
                     <td>{{ inv.client.address|default:"-" }}</td>
                     <td>{{ inv.client.phone|default:"-" }}</td>
-                    <td>{% if inv.client.discount %}{{ inv.client.discount }}%{% else %}-{% endif %}</td>
+                    <td>
+                        {% if inv.discount_amount > 0 %}
+                            {{ inv.discount_pct|floatformat:2 }}% (${{ inv.discount_amount|floatformat:2 }})
+                        {% elif inv.discount_pct > 0 %}
+                            {{ inv.discount_pct|floatformat:2 }}%
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
                     <td>{{ inv.invoicememo|default:"-" }}</td>
                     <td>#INV{{ inv.invoiceno }}</td>
                     <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                    <td>{{ inv.total_after_discount|floatformat:2 }}</td>
                     <td>{{ inv.employee_id|default:"-" }}</td>
                     <td>
                         <span class="badge-status {% if inv.invoice_status == 'Paid' %}paid{% endif %}">

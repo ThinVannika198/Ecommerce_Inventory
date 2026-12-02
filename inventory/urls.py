@@ -51,6 +51,11 @@ urlpatterns = [
     path('customers/', views.customers_view, name='customers'),
     path('customers/add/', views.add_customer_view, name='add_customer'),
     
+    path('client-types/', views.client_types_view, name='client_types'),
+    path('client-types/save/', views.client_type_save_view, name='client_type_add'),
+    path('client-types/<int:pk>/save/', views.client_type_save_view, name='client_type_edit'),
+    path('client-types/<int:pk>/delete/', views.client_type_delete_view, name='client_type_delete'),
+    
     path('login/', views.login_view, name='login'),
     path('register/', views.register_view, name='register'),
     path('logout/', views.logout_view, name='logout'),
@@ -72,4 +77,6 @@ urlpatterns = [
     path('logout_admin/', views.logout_admin_view, name='logout_admin'),
     
     path('purchase/add/', views.add_purchase_view, name='add_purchase'),
+    
+    path('orders/<int:invoiceno>/cancel/', views.order_cancel_view, name='order_cancel'),
 ]

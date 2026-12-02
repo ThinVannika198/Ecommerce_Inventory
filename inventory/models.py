@@ -22,6 +22,7 @@ class Job(models.Model):
     def __str__(self):
         return self.job_title
     
+    
 
 class Employee(models.Model):
     employeeid = models.IntegerField(primary_key=True)

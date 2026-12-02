@@ -56,6 +56,7 @@
         <a href="?channel=store{% if day %}&date={{ day_iso }}{% endif %}" class="{% if channel == 'store' %}active{% endif %}">In-Store</a>
     </div>
 
+
     <div class="orders-card">
         <table class="orders-table">
             <thead>
@@ -113,5 +114,5 @@
 
 </div>
 
-<script src="{% static 'js/orders.js' %}"></script>
+<script src="{% static 'backoffice/js/orders.js' %}"></script>
 {% endblock %}

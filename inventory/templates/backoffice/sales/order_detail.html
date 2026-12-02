@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'backoffice/css/dashboard.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -12,6 +12,12 @@
         {% for message in messages %}
         <div class="alert-box {{ message.tags }}">{{ message }}</div>
         {% endfor %}
+    {% endif %}
+
+    {% if order.invoice_status == 'Cancelled' %}
+    <div class="alert-box error">
+        This order was cancelled. Its items were returned to stock and it is not counted in sales.
+    </div>
     {% endif %}
 
     <!-- Header -->
@@ -79,7 +85,7 @@
                     <span>Discount</span>
                     <span>${{ discount|floatformat:2 }}</span>
                 </div>
-                
+
                 <div class="summary-total-row">
                     <span>Total</span>
                     <span>${{ order.total_amount|floatformat:2 }}</span>
@@ -89,12 +95,15 @@
                     <span>Paid</span>
                     <span>${{ order.amount_paid|floatformat:2 }}</span>
                 </div>
+
+                {% if order.invoice_status != 'Cancelled' %}
                 <div class="summary-row">
                     <span>Balance due</span>
                     <span>${{ balance|floatformat:2 }}</span>
                 </div>
+                {% endif %}
 
-                {% if order.balance > 0 %}
+                {% if order.invoice_status != 'Cancelled' and order.balance > 0 %}
                 <form method="post" action="{% url 'add_payment' order.invoiceno %}" class="pay-form">
                     {% csrf_token %}
                     <input type="number" name="amount" step="0.01" min="0.01"
@@ -103,6 +112,27 @@
                 </form>
                 {% endif %}
             </div>
+
+            {% if order.invoice_status != 'Cancelled' %}
+            <div class="order-card">
+                <h3>Cancel Order</h3>
+                <p class="card-value">
+                    Use this if the customer decides not to buy. Every item on this bill goes
+                    back into stock, and the order is removed from sales totals.
+                </p>
+                <form method="post" action="{% url 'order_cancel' order.invoiceno %}"
+                      class="cancel-form"
+                      onsubmit="return confirm('Cancel order #INV{{ order.invoiceno }} and return all items to stock?');">
+                    {% csrf_token %}
+                    <input type="text" name="reason" maxlength="40" placeholder="Reason (optional)"
+                           style="padding:10px 12px;border-radius:8px;border:1px solid #334155;margin-right:8px;">
+                    <button type="submit"
+                            style="background:#dc2626;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;">
+                        Cancel order
+                    </button>
+                </form>
+            </div>
+            {% endif %}
 
         </div>
 
@@ -132,7 +162,7 @@
             <div class="order-card">
                 <h4 class="card-label">Cashier</h4>
                 <p class="card-value">
-                    🧾 
+                    🧾
                     {% if cashier_name %}
                     <strong>{{ cashier_name }}</strong>
                     {% else %}
