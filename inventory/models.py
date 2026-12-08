@@ -113,7 +113,8 @@ class Invoice(models.Model):
         return f"Invoice #{self.invoiceno}"
 
 class InvoiceDetail(models.Model):
-    
+    pk = models.CompositePrimaryKey('invoiceno', 'product_no')
+
     invoiceno = models.ForeignKey(Invoice, on_delete=models.CASCADE, db_column='invoiceno')
     product_no = models.ForeignKey(Product, on_delete=models.CASCADE, db_column='product_no')
     qty = models.IntegerField()
@@ -122,7 +123,6 @@ class InvoiceDetail(models.Model):
     class Meta:
         db_table = 'invoice_details'
         managed = False
-        unique_together = (('invoiceno', 'product_no'),)
 
 # ═══════════════════════════════════════════════════════════
 # SUPPLIER

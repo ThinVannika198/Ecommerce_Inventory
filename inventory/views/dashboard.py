@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 
-from ..models import Invoice, InvoiceDetail, Product, ProductType, Purchase
+from ..models import Invoice, Product, ProductType, Purchase
 from .helpers import MONEY, admin_required, user_ctx
 
 SALES_TARGET = 4000
@@ -83,11 +83,11 @@ async def month_customers_view(request):
 
 @admin_required
 async def dashboard_view(request):
-    qty_price = Sum(F('qty') * F('price'), output_field=MONEY)
-
-    total_sale = (await InvoiceDetail.objects
-                  .exclude(invoiceno__invoice_status='Cancelled')
-                  .aaggregate(total=Coalesce(qty_price, 0, output_field=MONEY)))['total']
+    # amount actually charged (after discounts); cancelled bills left out
+    total_sale = (await Invoice.objects
+                  .exclude(invoice_status='Cancelled')
+                  .aaggregate(total=Coalesce(Sum('total_amount', output_field=MONEY),
+                                             0, output_field=MONEY)))['total']
 
     total_cost = (await Product.objects.aaggregate(
         total=Coalesce(Sum(F('cost_price') * F('qty_on_hand'), output_field=MONEY),
@@ -97,9 +97,14 @@ async def dashboard_view(request):
         purchase_status__in=['Received', 'Partial']
     ).aaggregate(total=Coalesce(Sum('total_amount'), 0, output_field=MONEY)))['total']
 
-    payment_received = (await InvoiceDetail.objects.filter(
-        invoiceno__invoice_status='Paid'
-    ).aaggregate(total=Coalesce(qty_price, 0, output_field=MONEY)))['total']
+    # cash actually collected: works for POS, partial/later payments and online orders
+    payment_received = (await Invoice.objects
+                        .exclude(invoice_status='Cancelled')
+                        .aaggregate(total=Coalesce(Sum('amount_paid', output_field=MONEY),
+                                                   0, output_field=MONEY)))['total']
+
+    # what customers still owe
+    money_owed = (total_sale or 0) - (payment_received or 0)
 
     low_stock = await Product.objects.filter(
         qty_on_hand__lte=F('reorder_level'), qty_on_hand__gt=0).acount()
@@ -123,6 +128,7 @@ async def dashboard_view(request):
         'total_cost': total_cost,
         'payment_sent': payment_sent,
         'payment_received': payment_received,
+        'money_owed': money_owed,
         'low_stock': low_stock,
         'out_of_stock': out_of_stock,
         'total_products': total_products,

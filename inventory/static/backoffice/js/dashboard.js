@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
             onHover: (e, els) => {
                 e.native.target.style.cursor = els.length ? 'pointer' : 'default';
             },
-            onClick: (evt, els) => {
+            onClick: (_evt, els) => {
                 if (!els.length) return;
                 showMonth(data.keys[els[0].index]);
             },

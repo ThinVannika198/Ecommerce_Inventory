@@ -40,12 +40,13 @@ async def orders_view(request):
         inv.cashier_name = inv.employee.employeename if inv.employee else "Unlinked / Admin"
 
     def summary(rows):
+        rows = [r for r in rows if r.invoice_status != 'Cancelled']
         return {
             'orders': len(rows),
             'clients': len({r.client_id for r in rows if r.client_id}),
             'walkins': sum(1 for r in rows if not r.client_id),
             'sales': sum(r.computed_total for r in rows),
-        }
+    }
 
     online = [i for i in invoices if not i.in_store]
     store = [i for i in invoices if i.in_store]

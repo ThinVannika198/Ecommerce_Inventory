@@ -12,7 +12,7 @@ admin.site.register(Client)
 admin.site.register(ProductType)
 admin.site.register(Product)
 admin.site.register(Invoice)
-admin.site.register(InvoiceDetail)
+
 
 # Supplier — simple register is enough
 admin.site.register(Supplier)

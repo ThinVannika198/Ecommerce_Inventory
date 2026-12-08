@@ -110,3 +110,5 @@ async def add_purchase_view(request):
     products = [p async for p in Product.objects.all()]
     return render(request, 'backoffice/inventory/add_purchase.html',
                   {'suppliers': suppliers, 'products': products})
+    
+    
